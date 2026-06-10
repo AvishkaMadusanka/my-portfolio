@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
@@ -93,14 +93,14 @@ type FormState = {
 type FormErrors = Partial<Record<keyof FormState, string>>
 
 const profile = {
-  name: 'Your Name',
+  name: 'Avishka Madusanka',
   role: 'IT Undergraduate | Cyber Security Enthusiast | Future Security Analyst',
   location: 'Sri Lanka',
-  email: 'your.email@example.com',
+  email: 'madusankaavishka23@gmail.com',
   phone: '+94 7X XXX XXXX',
   linkedin: 'https://linkedin.com/in/your-linkedin',
   github: 'https://github.com/your-github',
-  university: 'Your University',
+  university: 'University Of Vavuniya',
   degree: 'BSc in Information Technology',
   focus:
     'Security analysis, ethical hacking, network hardening, automation, and practical problem solving for modern infrastructure.',
@@ -545,8 +545,16 @@ function App() {
   }, [theme])
 
   useEffect(() => {
+    // Batch scroll updates with requestAnimationFrame to avoid layout thrash
+    let ticking = false
     const handleScroll = () => {
-      setShowBackToTop(window.scrollY > 420)
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(() => {
+          setShowBackToTop(window.scrollY > 420)
+          ticking = false
+        })
+      }
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -592,6 +600,39 @@ function App() {
       ),
     [],
   )
+
+  const bgRef = useRef<HTMLDivElement | null>(null)
+
+  // Parallax background: move the fixed background layer subtly on scroll
+  useEffect(() => {
+    let rafId = 0
+    let lastY = 0
+
+    const update = (y: number) => {
+      if (!bgRef.current) return
+      // move background upward slightly for parallax (negative translateY)
+      const offset = Math.round(y * 0.22)
+      bgRef.current.style.transform = `translate3d(0, -${offset}px, 0)`
+    }
+
+    const handleScroll = () => {
+      lastY = window.scrollY
+      if (rafId) return
+      rafId = requestAnimationFrame(() => {
+        update(lastY)
+        rafId = 0
+      })
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    // set initial position
+    update(window.scrollY)
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (rafId) cancelAnimationFrame(rafId)
+    }
+  }, [])
 
   const themeLabel = theme === 'dark' ? 'Light mode' : 'Dark mode'
   const themeIcon = theme === 'dark' ? SunMedium : MoonStar
@@ -770,6 +811,29 @@ function App() {
           content="A modern, responsive portfolio for a security-focused IT student ready for internships and graduate roles."
         />
       </Helmet>
+
+      {/* fixed background layer that scrolls slightly for parallax */}
+      <div
+        ref={bgRef}
+        aria-hidden="true"
+        className="page-bg-layer"
+        style={{ backgroundImage: `url(${heroArt})` }}
+      >
+        <div className="page-bg-inner">
+          <div className="bg-title">{profile.name}</div>
+          <div className="bg-role">{profile.role}</div>
+
+          <nav className="bg-nav" aria-hidden="true">
+            {navItems.map((item) => (
+              <span key={item.href} className="bg-nav-item">
+                {item.label}
+              </span>
+            ))}
+          </nav>
+
+          <div className="bg-theme">Light</div>
+        </div>
+      </div>
 
       <div className="page-shell">
         <header className="site-header">

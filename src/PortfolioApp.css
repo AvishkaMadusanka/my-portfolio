@@ -1,5 +1,6 @@
 :root {
   --shell-width: min(1180px, calc(100% - 32px));
+  --header-height: 86px;
 }
 
 body {
@@ -9,7 +10,83 @@ body {
 .page-shell {
   width: var(--shell-width);
   margin: 0 auto;
-  padding: 22px 0 70px;
+  /* make room for the fixed header so content scrolls underneath */
+  padding: calc(var(--header-height) + 12px) 0 70px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Full-viewport background layer that sits behind content and below the header.
+   Uses background-image set inline from React so the artwork can be reused. */
+.page-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) translate3d(0,0,0);
+  width: 100vw;
+  height: 120vh; /* slightly taller to allow parallax movement */
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  /* reduce heavy blur/darkening so background text is readable */
+  filter: saturate(1) blur(2px) brightness(0.78) contrast(1.04);
+  opacity: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.page-bg-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.bg-title {
+  font-size: clamp(40px, 8vw, 120px);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.18);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transform: translateY(-8%);
+  text-shadow: 0 6px 40px rgba(0,0,0,0.45);
+}
+
+.bg-role {
+  font-size: clamp(14px, 2.6vw, 20px);
+  color: rgba(255, 255, 255, 0.12);
+  max-width: 80%;
+}
+
+.bg-nav {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bg-nav-item {
+  color: rgba(255, 255, 255, 0.10);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+
+.bg-theme {
+  position: absolute;
+  right: 32px;
+  top: 22px;
+  color: rgba(255, 255, 255, 0.06);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
 }
 
 .glass-card {
@@ -21,16 +98,29 @@ body {
 }
 
 .site-header {
-  position: sticky;
+  /* fixed header that overlays content */
+  position: fixed;
   top: 18px;
-  z-index: 30;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--shell-width);
+  z-index: 60;
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 16px;
   align-items: center;
   padding: 14px 18px;
   border-radius: 24px;
-  margin-bottom: 28px;
+}
+
+/* Promote header to its own layer and reduce repainting/flicker during scroll */
+.site-header {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
 }
 
 .brand {
@@ -301,6 +391,16 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* Reduce flicker by promoting large images/artwork to their own compositor layer */
+.hero-panel-image,
+.project-image,
+.hero-panel-image-wrap img,
+.project-image img {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
 .hero-panel-image,
 .project-image {
   display: block;
@@ -347,7 +447,8 @@ body {
 }
 
 .content-section {
-  margin-top: 78px;
+  /* extra spacing handled by .page-shell padding; keep a small buffer */
+  margin-top: 0;
 }
 
 .section-heading {
