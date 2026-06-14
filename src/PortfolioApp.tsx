@@ -38,6 +38,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { portfolioData } from './portfolioData'
 import './PortfolioApp.css'
 
 type Theme = 'light' | 'dark'
@@ -59,6 +60,7 @@ type Project = {
   live: string
   accent: string
   visualLabel: string
+  image: string
 }
 
 type TimelineItem = {
@@ -92,19 +94,49 @@ type FormState = {
 
 type FormErrors = Partial<Record<keyof FormState, string>>
 
-const profile = {
-  name: 'Avishka Madusanka',
-  role: 'IT Undergraduate | Cyber Security Enthusiast | Future Security Analyst',
-  location: 'Sri Lanka',
-  email: 'madusankaavishka23@gmail.com',
-  phone: '+94 7X XXX XXXX',
-  linkedin: 'https://linkedin.com/in/your-linkedin',
-  github: 'https://github.com/your-github',
-  university: 'University Of Vavuniya',
-  degree: 'BSc in Information Technology',
-  focus:
-    'Security analysis, ethical hacking, network hardening, automation, and practical problem solving for modern infrastructure.',
+// Load saved data from localStorage
+const loadSavedData = () => {
+  try {
+    const saved = localStorage.getItem('portfolioData')
+    if (!saved) return portfolioData
+    
+    const parsed = JSON.parse(saved)
+    return {
+      ...portfolioData,
+      ...parsed,
+      skills: parsed.skills?.map((s: any, i: number) => ({
+        ...portfolioData.skills[i] || { icon: ShieldCheck },
+        ...s
+      })) || portfolioData.skills,
+      projects: parsed.projects?.map((p: any, i: number) => ({
+        ...portfolioData.projects[i] || {},
+        ...p
+      })) || portfolioData.projects,
+      education: parsed.education?.map((e: any, i: number) => ({
+        ...portfolioData.education[i] || { icon: GraduationCap },
+        ...e
+      })) || portfolioData.education,
+      certifications: parsed.certifications?.map((c: any, i: number) => ({
+        ...portfolioData.certifications[i] || { icon: ShieldCheck },
+        ...c
+      })) || portfolioData.certifications,
+      experience: parsed.experience?.map((e: any, i: number) => ({
+        ...portfolioData.experience[i] || { icon: BriefcaseBusiness },
+        ...e
+      })) || portfolioData.experience,
+      socialLinks: parsed.socialLinks?.map((s: any, i: number) => ({
+        ...portfolioData.socialLinks[i] || { icon: Code2 },
+        ...s
+      })) || portfolioData.socialLinks,
+    }
+  } catch (e) {
+    console.error('Failed to load saved data:', e)
+    return portfolioData
+  }
 }
+
+const savedData = loadSavedData()
+const profile = savedData.profile
 
 const phrases = [
   'I build secure systems, practical tools, and polished user experiences.',
@@ -120,296 +152,21 @@ const quickFacts = [
 ]
 
 const navItems = [
+  { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
   { label: 'Education', href: '#education' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Certifications', href: '#certifications' },
+  { label: 'Skills', href: '#skills' },
   { label: 'Contact', href: '#contact' },
 ]
 
-const skills: Skill[] = [
-  {
-    name: 'Cyber Security',
-    description: 'Risk-aware thinking, defensive controls, and practical security hygiene.',
-    level: 96,
-    icon: ShieldCheck,
-  },
-  {
-    name: 'Ethical Hacking',
-    description: 'Reconnaissance, testing, and responsible validation of attack surfaces.',
-    level: 92,
-    icon: ScanSearch,
-  },
-  {
-    name: 'Network Security',
-    description: 'Segmented networks, secure routing, monitoring, and traffic analysis.',
-    level: 94,
-    icon: Network,
-  },
-  {
-    name: 'Penetration Testing',
-    description: 'Discovery, exploitation awareness, reporting, and remediation advice.',
-    level: 90,
-    icon: Activity,
-  },
-  {
-    name: 'Python',
-    description: 'Automation scripts, scanners, tooling, and practical data handling.',
-    level: 95,
-    icon: Code2,
-  },
-  {
-    name: 'Java',
-    description: 'Structured programming for academic and systems-level assignments.',
-    level: 84,
-    icon: TerminalSquare,
-  },
-  {
-    name: 'JavaScript',
-    description: 'Interactive frontends, validation logic, and security-minded UX flows.',
-    level: 88,
-    icon: Globe,
-  },
-  {
-    name: 'HTML/CSS',
-    description: 'Responsive layouts, visual hierarchy, accessibility, and motion design.',
-    level: 94,
-    icon: Layers3,
-  },
-  {
-    name: 'Linux',
-    description: 'Command-line fluency, scripting, permissions, and system troubleshooting.',
-    level: 91,
-    icon: Laptop2,
-  },
-  {
-    name: 'Cisco Networking',
-    description: 'Routing, switching, Packet Tracer labs, and topology design.',
-    level: 90,
-    icon: Wifi,
-  },
-  {
-    name: 'Database Management',
-    description: 'Data modelling, query design, integrity, and secure access patterns.',
-    level: 87,
-    icon: Database,
-  },
-  {
-    name: 'Cloud Computing',
-    description: 'Modern deployment concepts, shared responsibility, and platform basics.',
-    level: 85,
-    icon: Cloud,
-  },
-]
-
-const projects: Project[] = [
-  {
-    title: 'Python Network Scanner',
-    category: 'Security',
-    description:
-      'A fast reconnaissance utility that discovers live hosts, open ports, and service fingerprints with export-ready output.',
-    tech: ['Python', 'Sockets', 'Concurrency', 'CSV'],
-    github: 'https://github.com/your-github/python-network-scanner',
-    live: 'https://example.com',
-    accent: '#62d6ff',
-    visualLabel: 'RECON',
-  },
-  {
-    title: 'LAN Monitoring System',
-    category: 'Networking',
-    description:
-      'A campus-ready monitoring dashboard for tracking host status, latency patterns, and network health signals.',
-    tech: ['Python', 'Networking', 'Monitoring', 'APIs'],
-    github: 'https://github.com/your-github/lan-monitoring-system',
-    live: 'https://example.com',
-    accent: '#7c9cff',
-    visualLabel: 'MONITOR',
-  },
-  {
-    title: 'Vulnerability Scanner',
-    category: 'Security',
-    description:
-      'A reporting-focused scanner concept for documenting weak configurations, exposed services, and risk priorities.',
-    tech: ['Python', 'Security', 'JSON', 'Reporting'],
-    github: 'https://github.com/your-github/vulnerability-scanner',
-    live: 'https://example.com',
-    accent: '#6ef3c5',
-    visualLabel: 'AUDIT',
-  },
-  {
-    title: 'Packet Tracer Network Design',
-    category: 'Networking',
-    description:
-      'A clean multi-zone topology with routing, switching, VLAN planning, and documentation for technical presentations.',
-    tech: ['Cisco Packet Tracer', 'VLANs', 'Routing', 'Documentation'],
-    github: 'https://github.com/your-github/packet-tracer-network-design',
-    live: 'https://example.com',
-    accent: '#ffd166',
-    visualLabel: 'TOPOLOGY',
-  },
-  {
-    title: 'Web Application Security Testing',
-    category: 'Web',
-    description:
-      'A practical lab workflow for checking input handling, authentication controls, and common OWASP style issues.',
-    tech: ['Web Security', 'Testing', 'OWASP', 'Reporting'],
-    github: 'https://github.com/your-github/web-application-security-testing',
-    live: 'https://example.com',
-    accent: '#ff8b9b',
-    visualLabel: 'WEB TEST',
-  },
-  {
-    title: 'Security Dashboard',
-    category: 'Dashboard',
-    description:
-      'A polished metrics view for surfacing alerts, risk trends, and status indicators in a leadership-friendly format.',
-    tech: ['React', 'Charts', 'Analytics', 'UX'],
-    github: 'https://github.com/your-github/security-dashboard',
-    live: 'https://example.com',
-    accent: '#c08cff',
-    visualLabel: 'SOC VIEW',
-  },
-]
-
-const timeline: TimelineItem[] = [
-  {
-    period: 'Current',
-    title: 'Information Technology Degree',
-    institution: profile.university,
-    details: [
-      'Focused on programming, networking, databases, operating systems, and security fundamentals.',
-      'Building a strong academic base while shaping a portfolio that demonstrates real-world problem solving.',
-    ],
-    icon: GraduationCap,
-  },
-  {
-    period: 'Academic Projects',
-    title: 'Security and Networking Labs',
-    institution: 'Department Lab Work',
-    details: [
-      'Delivered Python tooling, Packet Tracer topologies, and structured documentation for technical review.',
-      'Practiced secure design thinking through analysis, testing, and iterative refinement.',
-    ],
-    icon: BookOpen,
-  },
-  {
-    period: 'Career Direction',
-    title: 'Future Security Analyst Path',
-    institution: 'Sri Lanka and global tech market',
-    details: [
-      'Targeting internships and graduate opportunities in security operations, risk reduction, and systems support.',
-      'Continuously developing communication, teamwork, and presentation skills alongside technical depth.',
-    ],
-    icon: BriefcaseBusiness,
-  },
-]
-
-const certificationGroups: CardGroup[] = [
-  {
-    title: 'Cisco Certifications',
-    subtitle: 'Networking Academy and Packet Tracer foundation',
-    icon: Wifi,
-    points: ['Routing and switching fundamentals', 'Network design and simulation labs', 'Infrastructure documentation'],
-  },
-  {
-    title: 'Cyber Security Certifications',
-    subtitle: 'Security-oriented learning and lab work',
-    icon: ShieldCheck,
-    points: ['Threat analysis and safe testing', 'Web application security concepts', 'Defensive response mindset'],
-  },
-  {
-    title: 'Online Learning Certificates',
-    subtitle: 'Course-based technical growth',
-    icon: Sparkles,
-    points: ['Python automation and scripting', 'Linux and cloud foundations', 'Professional communication for IT'],
-  },
-]
-
-const experienceItems: TimelineItem[] = [
-  {
-    period: 'Volunteer',
-    title: 'Campus IT Support and Event Help',
-    institution: 'Student community',
-    details: [
-      'Supported event setups, device checks, and basic troubleshooting for student activities.',
-      'Improved communication by assisting peers with technical issues in a calm, structured way.',
-    ],
-    icon: Phone,
-  },
-  {
-    period: 'Leadership',
-    title: 'Project Team Lead',
-    institution: 'Academic group work',
-    details: [
-      'Coordinated deliverables, divided technical tasks, and kept project timelines on track.',
-      'Documented solutions clearly so the work could be presented to instructors and reviewers.',
-    ],
-    icon: Award,
-  },
-  {
-    period: 'Projects',
-    title: 'Security Tool Builder',
-    institution: 'Independent development',
-    details: [
-      'Built small utilities for scanning, monitoring, and dashboard style reporting.',
-      'Used practical testing and iterative refinement to improve reliability and presentation.',
-    ],
-    icon: ScanSearch,
-  },
-]
-
-const achievements = [
-  {
-    title: 'University project recognition',
-    description: 'Delivered security-focused academic work with clear documentation and presentation quality.',
-    icon: Trophy,
-  },
-  {
-    title: 'Hackathon participation',
-    description: 'Contributed to rapid technical problem solving under time pressure with a team-first mindset.',
-    icon: BadgeCheck,
-  },
-  {
-    title: 'CTF practice and labs',
-    description: 'Regularly trains on hands-on security challenges to sharpen thinking and workflow discipline.',
-    icon: Activity,
-  },
-  {
-    title: 'Independent portfolio building',
-    description: 'Created a professional showcase that combines branding, performance, and security literacy.',
-    icon: Sparkles,
-  },
-]
-
-const blogPosts: BlogPost[] = [
-  {
-    title: 'What building a network scanner taught me about secure coding',
-    excerpt:
-      'A practical reflection on input validation, error handling, and why tools should fail safely.',
-    tag: 'Security mindset',
-    readTime: '4 min read',
-  },
-  {
-    title: 'Why student portfolios should show engineering judgment, not just screenshots',
-    excerpt:
-      'The strongest portfolio tells a story about decisions, tradeoffs, and how you think under constraints.',
-    tag: 'Career growth',
-    readTime: '3 min read',
-  },
-  {
-    title: 'How I organize labs for networking and cyber security practice',
-    excerpt:
-      'A repeatable structure for note-taking, testing, and turning learning into something interview-ready.',
-    tag: 'Learning system',
-    readTime: '5 min read',
-  },
-]
-
-const socialLinks = [
-  { label: 'GitHub', href: profile.github, icon: Code2 },
-  { label: 'LinkedIn', href: profile.linkedin, icon: ArrowUpRight },
-  { label: 'Email', href: `mailto:${profile.email}`, icon: Mail },
-]
+const skills = savedData.skills
+const projects = savedData.projects
+const timeline = savedData.education
+const certificationGroups = savedData.certifications
+const experienceItems = savedData.experience
+const socialLinks = savedData.socialLinks
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 28 },
@@ -612,7 +369,7 @@ function App() {
       if (!bgRef.current) return
       // move background upward slightly for parallax (negative translateY)
       const offset = Math.round(y * 0.22)
-      bgRef.current.style.transform = `translate3d(0, -${offset}px, 0)`
+      bgRef.current.style.transform = `translateX(-50%) translate3d(0, -${offset}px, 0)`
     }
 
     const handleScroll = () => {
@@ -819,20 +576,6 @@ function App() {
         className="page-bg-layer"
         style={{ backgroundImage: `url(${heroArt})` }}
       >
-        <div className="page-bg-inner">
-          <div className="bg-title">{profile.name}</div>
-          <div className="bg-role">{profile.role}</div>
-
-          <nav className="bg-nav" aria-hidden="true">
-            {navItems.map((item) => (
-              <span key={item.href} className="bg-nav-item">
-                {item.label}
-              </span>
-            ))}
-          </nav>
-
-          <div className="bg-theme">Light</div>
-        </div>
       </div>
 
       <div className="page-shell">
@@ -902,187 +645,91 @@ function App() {
               whileInView="visible"
               viewport={{ once: true, margin: '-120px' }}
             >
-              <span className="eyebrow">Cyber security portfolio</span>
-              <h1>
-                Professional IT student building secure systems and future-ready solutions.
+              <span className="eyebrow">COMPUTER SCIENCE STUDENT</span>
+              <h1 style={{ fontSize: '3.5rem', lineHeight: '1.1', marginBottom: '1.5rem' }}>
+                Avishka Madusanka
               </h1>
-              <p className="hero-text">
-                {profile.name} is an {profile.role.toLowerCase()} based in {profile.location}. {profile.focus}
+              <p className="hero-text" style={{ fontSize: '1.1rem', marginBottom: '2.5rem' }}>
+                Aspiring software engineer passionate about building innovative solutions. Focused on full-stack development, cybersecurity, and machine learning. Ready to transform ideas into scalable applications.
               </p>
 
-              <div className="typing-line" aria-live="polite">
-                <Sparkles size={18} />
-                <span>{typedText}</span>
-                <span className="typing-cursor" aria-hidden="true" />
-              </div>
-
               <div className="hero-actions">
-                <button type="button" className="primary-button" onClick={handleResumeDownload}>
-                  <Download size={18} />
-                  Download CV
-                </button>
+                <a className="primary-button" href="#projects">
+                  View My Work
+                </a>
                 <a className="secondary-button" href="#contact">
-                  Contact Me
+                  Get In Touch
                 </a>
-                <a className="tertiary-button" href="#projects">
-                  View Projects
-                  <ArrowUpRight size={18} />
-                </a>
-              </div>
-
-              <div className="hero-facts">
-                {quickFacts.map((fact) => (
-                  <StatCard
-                    key={fact.label}
-                    label={fact.label}
-                    value={fact.label === 'Portfolio visits' ? String(visitorCount) : fact.value}
-                  />
-                ))}
               </div>
             </motion.div>
 
-            <motion.aside
-              className="hero-panel glass-card"
-              variants={sectionVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-120px' }}
-            >
-              <div className="hero-panel-image-wrap">
-                <img
-                  className="hero-panel-image"
-                  src={heroArt}
-                  alt="Stylized cyber security portrait illustration"
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
 
-              <div className="profile-chip-row">
-                <span className="profile-chip">{profile.location}</span>
-                <span className="profile-chip">Available for internships</span>
-                <span className="profile-chip">Security first</span>
-              </div>
-
-              <div className="profile-details">
-                <div>
-                  <span>University</span>
-                  <strong>{profile.university}</strong>
-                </div>
-                <div>
-                  <span>Degree</span>
-                  <strong>{profile.degree}</strong>
-                </div>
-                <div>
-                  <span>Email</span>
-                  <strong>{profile.email}</strong>
-                </div>
-              </div>
-            </motion.aside>
           </section>
 
           <section id="about" className="content-section">
-            <SectionTitle
-              eyebrow="About me"
-              title="A student portfolio designed to impress hiring teams"
-              description="This section combines a personal summary, academic focus, and career direction so recruiters can quickly understand the person behind the work."
-            />
-
-            <div className="info-grid">
-              <motion.article
-                className="glass-card info-card"
-                variants={sectionVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-100px' }}
-              >
-                <UserRound size={24} />
-                <h3>Professional summary</h3>
-                <p>
-                  I am an undergraduate IT student who enjoys exploring cyber security,
-                  network analysis, and secure software development. My goal is to grow into a
-                  reliable security analyst who can support modern organisations with practical,
-                  evidence-based solutions.
-                </p>
-              </motion.article>
-
-              <motion.article
-                className="glass-card info-card"
-                variants={sectionVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-100px' }}
-              >
-                <GraduationCap size={24} />
-                <h3>Educational background</h3>
-                <p>
-                  I am studying {profile.degree} with an emphasis on programming, networking,
-                  systems, databases, and security practice. The portfolio is intentionally built
-                  to reflect both academic performance and hands-on technical depth.
-                </p>
-              </motion.article>
-
-              <motion.article
-                className="glass-card info-card"
-                variants={sectionVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-100px' }}
-              >
-                <BriefcaseBusiness size={24} />
-                <h3>Career goals</h3>
-                <p>
-                  I am working toward internship and graduate opportunities in cyber security,
-                  security operations, and infrastructure support where I can keep learning while
-                  contributing real value to the team.
-                </p>
-              </motion.article>
+            <div className="about-layout">
+              <div className="about-header">
+                <span className="eyebrow">ABOUT ME</span>
+                <h2>Who I Am</h2>
+              </div>
+              <div className="about-content">
+                <div className="about-image-card glass-card">
+                  <div className="about-image-placeholder">
+                    <span style={{ fontSize: '4rem' }}>🧑‍💻</span>
+                  </div>
+                </div>
+                <div className="about-text">
+                  <p>
+                    I'm a dedicated Computer Science student with a passion for solving complex problems through code. My journey in tech began with curiosity about how applications work, and it has evolved into a commitment to building <strong style={{ color: 'var(--accent-strong)' }}>meaningful, user-focused solutions</strong>.
+                  </p>
+                  <p>
+                    I thrive in collaborative environments and enjoy tackling challenges that push my technical boundaries. Whether it's developing full-stack applications, exploring cybersecurity vulnerabilities, or experimenting with AI models, I approach every project with <strong style={{ color: 'var(--accent-strong)' }}>enthusiasm and precision</strong>.
+                  </p>
+                  <p>
+                    Beyond coding, I'm an advocate for open-source collaboration, continuous learning, and leveraging technology to create positive impact. My goal is to contribute to innovative projects that shape the future.
+                  </p>
+                </div>
+              </div>
             </div>
           </section>
 
-          <section id="skills" className="content-section">
+          <section id="education" className="content-section">
             <SectionTitle
-              eyebrow="Skills"
-              title="Modern technical strengths shown with visual clarity"
-              description="Each skill card combines a short explanation with an animated proficiency bar so the page feels more credible and easier to scan."
+              eyebrow="Academic Background"
+              title="My Educational Journey"
+              description="Focused on building a strong foundation in information technology and cybersecurity."
             />
 
-            <div className="skills-grid">
-              {skills.map((skill) => {
-                const SkillIcon = skill.icon
-                return (
-                  <motion.article
-                    key={skill.name}
-                    className="glass-card skill-card"
-                    variants={sectionVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: '-80px' }}
-                  >
-                    <div className="skill-header">
-                      <span className="skill-icon">
-                        <SkillIcon size={18} />
-                      </span>
-                      <div>
-                        <h3>{skill.name}</h3>
-                        <p>{skill.description}</p>
+            <div className="timeline-layout">
+              <div className="timeline-column">
+                {timeline.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <motion.article
+                      key={item.title}
+                      className="glass-card timeline-card"
+                      variants={sectionVariants}
+                      initial="hidden"
+                      whileInView="visible"
+                      viewport={{ once: true, margin: '-80px' }}
+                    >
+                      <div className="timeline-marker">
+                        <Icon size={18} />
                       </div>
-                    </div>
-
-                    <div className="skill-meter" aria-label={`${skill.name} proficiency ${skill.level}%`}>
-                      <motion.span
-                        className="skill-meter-fill"
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.9, ease: 'easeOut' }}
-                        style={{ width: `${skill.level}%` }}
-                      />
-                    </div>
-                    <span className="skill-score">{skill.level}%</span>
-                  </motion.article>
-                )
-              })}
+                      <div>
+                        <span className="timeline-period">{item.period}</span>
+                        <h3>{item.title}</h3>
+                        <strong>{item.institution}</strong>
+                        <ul>
+                          {item.details.map((detail) => (
+                            <li key={detail}>{detail}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.article>
+                  )
+                })}
+              </div>
             </div>
           </section>
 
@@ -1127,7 +774,7 @@ function App() {
                   >
                     <img
                       className="project-image"
-                      src={projectVisual}
+                      src={project.image || projectVisual}
                       alt={`${project.title} preview image`}
                       loading="lazy"
                       decoding="async"
@@ -1172,72 +819,108 @@ function App() {
             </div>
           </section>
 
-          <section id="education" className="content-section">
+          <section id="certifications" className="content-section">
             <SectionTitle
-              eyebrow="Education timeline"
-              title="Academic progress, certifications, and professional direction"
-              description="The timeline creates a recruiter-friendly narrative of study, project work, and career intent."
+              eyebrow="Certifications"
+              title="Professional Credentials"
+              description="Certifications and courses that enhance my technical skills and knowledge."
             />
 
-            <div className="timeline-layout">
-              <div className="timeline-column">
-                {timeline.map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <motion.article
-                      key={item.title}
-                      className="glass-card timeline-card"
-                      variants={sectionVariants}
-                      initial="hidden"
-                      whileInView="visible"
-                      viewport={{ once: true, margin: '-80px' }}
-                    >
-                      <div className="timeline-marker">
-                        <Icon size={18} />
-                      </div>
-                      <div>
-                        <span className="timeline-period">{item.period}</span>
-                        <h3>{item.title}</h3>
-                        <strong>{item.institution}</strong>
-                        <ul>
-                          {item.details.map((detail) => (
-                            <li key={detail}>{detail}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </motion.article>
-                  )
-                })}
-              </div>
+            <div className="cert-grid">
+              {certificationGroups.map((group) => {
+                const Icon = group.icon
+                return (
+                  <motion.article
+                    key={group.title}
+                    className="glass-card cert-card"
+                    variants={sectionVariants}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true, margin: '-80px' }}
+                  >
+                    <Icon size={22} />
+                    <h3>{group.title}</h3>
+                    <p>{group.subtitle}</p>
+                    <ul>
+                      {group.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </motion.article>
+                )
+              })}
+            </div>
+          </section>
 
-              <div className="timeline-column certifications-column">
-                <SectionTitle
-                  eyebrow="Certifications"
-                  title="Structured learning that supports technical credibility"
-                  description="These cards are arranged so the actual certifications, course badges, and in-progress learning paths are easy to update later."
-                />
+          <section id="skills" className="content-section">
+            <SectionTitle
+              eyebrow="Skills"
+              title="Technical Skills & Expertise"
+              description="A comprehensive overview of my technical abilities and knowledge areas."
+            />
 
-                <div className="cert-grid">
-                  {certificationGroups.map((group) => {
-                    const Icon = group.icon
+            <div className="skills-categories">
+              <div className="skill-category">
+                <h3 className="category-title">Cybersecurity</h3>
+                <div className="skill-tags">
+                  {skills.filter(s => ['Cyber Security', 'Ethical Hacking', 'Network Security', 'Penetration Testing'].includes(s.name)).map((skill) => {
+                    const SkillIcon = skill.icon
                     return (
-                      <motion.article
-                        key={group.title}
-                        className="glass-card cert-card"
+                      <motion.span
+                        key={skill.name}
+                        className="skill-tag glass-card"
                         variants={sectionVariants}
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, margin: '-80px' }}
                       >
-                        <Icon size={22} />
-                        <h3>{group.title}</h3>
-                        <p>{group.subtitle}</p>
-                        <ul>
-                          {group.points.map((point) => (
-                            <li key={point}>{point}</li>
-                          ))}
-                        </ul>
-                      </motion.article>
+                        <SkillIcon size={16} />
+                        {skill.name}
+                      </motion.span>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="skill-category">
+                <h3 className="category-title">Programming</h3>
+                <div className="skill-tags">
+                  {skills.filter(s => ['Python', 'Java', 'JavaScript', 'HTML/CSS'].includes(s.name)).map((skill) => {
+                    const SkillIcon = skill.icon
+                    return (
+                      <motion.span
+                        key={skill.name}
+                        className="skill-tag glass-card"
+                        variants={sectionVariants}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, margin: '-80px' }}
+                      >
+                        <SkillIcon size={16} />
+                        {skill.name}
+                      </motion.span>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="skill-category">
+                <h3 className="category-title">Tools & Technologies</h3>
+                <div className="skill-tags">
+                  {skills.filter(s => ['Linux', 'Cisco Networking', 'Database Management', 'Cloud Computing'].includes(s.name)).map((skill) => {
+                    const SkillIcon = skill.icon
+                    return (
+                      <motion.span
+                        key={skill.name}
+                        className="skill-tag glass-card"
+                        variants={sectionVariants}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, margin: '-80px' }}
+                      >
+                        <SkillIcon size={16} />
+                        {skill.name}
+                      </motion.span>
                     )
                   })}
                 </div>
@@ -1278,66 +961,6 @@ function App() {
                   </motion.article>
                 )
               })}
-            </div>
-          </section>
-
-          <section id="achievements" className="content-section">
-            <SectionTitle
-              eyebrow="Achievements"
-              title="Recognition, competition experience, and academic momentum"
-              description="A compact achievements section keeps the page credible without overloading the reader with long prose."
-            />
-
-            <div className="achievement-grid">
-              {achievements.map((item) => {
-                const Icon = item.icon
-                return (
-                  <motion.article
-                    key={item.title}
-                    className="glass-card achievement-card"
-                    variants={sectionVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: '-80px' }}
-                  >
-                    <Icon size={22} />
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
-                  </motion.article>
-                )
-              })}
-            </div>
-          </section>
-
-          <section id="blog" className="content-section">
-            <SectionTitle
-              eyebrow="Blog"
-              title="Short editorial cards for insight, process, and credibility"
-              description="A lightweight blog section adds depth to the portfolio and gives recruiters another way to understand your thinking."
-            />
-
-            <div className="blog-grid">
-              {blogPosts.map((post) => (
-                <motion.article
-                  key={post.title}
-                  className="glass-card blog-card"
-                  variants={sectionVariants}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: '-80px' }}
-                >
-                  <div className="blog-meta-row">
-                    <span className="project-tag">{post.tag}</span>
-                    <span>{post.readTime}</span>
-                  </div>
-                  <h3>{post.title}</h3>
-                  <p>{post.excerpt}</p>
-                  <a href="#contact">
-                    Discuss this topic
-                    <ArrowUpRight size={16} />
-                  </a>
-                </motion.article>
-              ))}
             </div>
           </section>
 
